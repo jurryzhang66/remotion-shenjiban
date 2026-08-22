@@ -1,0 +1,16 @@
+{
+  "composition": "TwelveBranches",
+  "durationInFrames": 1020,
+  "fps": 30,
+  "assets": [
+    { "id": "title", "name": "标题「周易基础·十二地支」", "type": "text", "start": 0, "end": 29.16 },
+    { "id": "ring", "name": "圆环底（虚线圆）", "type": "visual", "start": 3.97, "end": 34 },
+    { "id": "nodes", "name": "十二地支节点", "type": "visual", "start": 5.64, "end": 34 },
+    { "id": "wuxing-labels", "name": "五行属性注释", "type": "text", "start": 15.68, "end": 34 },
+    { "id": "annotations", "name": "时辰·月份·生肖标注", "type": "text", "start": 22.76, "end": 34 },
+    { "id": "stage-badge", "name": "阶段标识（左上角）", "type": "text", "start": 0, "end": 34 },
+    { "id": "footer", "name": "底部收尾小字", "type": "text", "start": 29.16, "end": 34 },
+    { "id": "subtitle", "name": "旁白字幕（5 段）", "type": "subtitle", "start": 0.29, "end": 34 },
+    { "id": "audio", "name": "旁白配音", "type": "audio", "start": 0, "end": 34 }
+  ]
+}

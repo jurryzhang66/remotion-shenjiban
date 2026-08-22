@@ -57,7 +57,12 @@ export const HelloWorld: React.FC<z.infer<typeof myCompSchema>> = ({
 
   // A <AbsoluteFill> is just a absolutely positioned <div>!
   return (
-    <AbsoluteFill style={{ backgroundColor: "white" }}>
+    <AbsoluteFill
+      style={{
+        backgroundColor: "white",
+        translate: "0px -22.2px",
+      }}
+    >
       <AbsoluteFill style={{ opacity }}>
         <AbsoluteFill style={{ transform: `translateY(${logoTranslation}px)` }}>
           <Logo logoColor1={logoColor1} logoColor2={logoColor2} />

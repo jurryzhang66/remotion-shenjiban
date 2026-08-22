@@ -1,0 +1,15 @@
+{
+  "zoom": 15,
+  "xMin": 25854,
+  "xMax": 25864,
+  "yMin": 13445,
+  "yMax": 13451,
+  "tileCols": 11,
+  "tileRows": 7,
+  "bboxMinLng": 104.04052734375,
+  "bboxMaxLng": 104.161376953125,
+  "bboxMinLat": 30.637912028341123,
+  "bboxMaxLat": 30.704058230919518,
+  "imageWidth": 2816,
+  "imageHeight": 1792
+}

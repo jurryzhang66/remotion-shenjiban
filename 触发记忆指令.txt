@@ -1,0 +1,22 @@
+你说 我会做   "
+存" / "记住这条规则" 写入记忆（create）
+  "规则改成这样" 更新记忆（update，覆盖旧内容）
+  "这条规则不要了" 删除记忆（delete）
+
+
+从现在起：
+
+你测试、改来改去 → 我全程不碰文档
+你说"定稿/做成积木/晋升/更新文档" → 我才同步 COMPONENTS.md 和 Animation_Library.md
+新开会话也自动生效，不用重复交代
+以后想改这条规则（比如加新约定），直接说"规则改成……"即可。
+
+
+### 已同步（2026-08-21，"更新文档"触发）
+
+- 天乙贵人 Alt 版（TianYiGuiRenAlt-Vertical）：
+  1. 口诀节点闪示——5 句口诀每句念到，面板两侧闪示对应两个地支节点（金色闪3下 + 放大，地支字可见）
+  2. 十天干罗盘——中心圆环（同12地支圆环、地支不显示），天干罗盘方位 + 戊己居中，窗口 0.2s→113帧 / 55s→78s，卡片放大1.6倍
+- 新建 `src/data/stems.ts`（十天干数据层，五行归属，共享零件层）
+- `theme/colors.ts` 换传统五色（青/赤/黄/白/玄黑）+ `wuxingTextColor`/`wuxingOnLight` 可读性适配，BranchNode/Wuxing/TwelveEarthlyBranches/TianYiGuiRenAlt 已同步
+- COMPONENTS.md 已同步；Animation_Library.md 无新公共积木，未改动

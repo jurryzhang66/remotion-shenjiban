@@ -1,0 +1,15 @@
+{
+  "composition": "MyComposition",
+  "durationInFrames": 900,
+  "fps": 30,
+  "assets": [
+    { "id": "title", "name": "标题「五行生克演示」", "type": "text", "start": 0, "end": 25.33 },
+    { "id": "nodes", "name": "五行节点", "type": "visual", "start": 4.37, "end": 30 },
+    { "id": "sheng-arrows", "name": "相生箭头（实线）", "type": "visual", "start": 11.04, "end": 30 },
+    { "id": "ke-arrows", "name": "相克箭头（虚线）", "type": "visual", "start": 19.33, "end": 30 },
+    { "id": "stage-badge", "name": "阶段标识（左上角）", "type": "text", "start": 9.27, "end": 30 },
+    { "id": "footer", "name": "底部收尾小字", "type": "text", "start": 25.33, "end": 30 },
+    { "id": "subtitle", "name": "旁白字幕（5 段）", "type": "subtitle", "start": 0.33, "end": 30 },
+    { "id": "audio", "name": "旁白配音", "type": "audio", "start": 0, "end": 30 }
+  ]
+}

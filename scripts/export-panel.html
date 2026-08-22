@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>我的 Remotion 视频制作器</title>
+    <style>
+      :root {
+        --bg: #0d0d12;
+        --panel: #17171f;
+        --panel-2: #1e1e29;
+        --border: #2a2a38;
+        --text: #e8e8f0;
+        --text-dim: #9a9ab0;
+        --accent: #6366f1;
+        --accent-2: #818cf8;
+        --ok: #34d399;
+        --err: #f87171;
+        --mono: "Cascadia Code", Consolas, "Courier New", monospace;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .header {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--panel);
+      }
+      .header h1 {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+      }
+      .header .badge {
+        font-size: 12px;
+        color: var(--text-dim);
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        padding: 4px 10px;
+        border-radius: 20px;
+      }
+      .layout {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 0;
+      }
+      /* 预览区 */
+      .preview {
+        border-right: 1px solid var(--border);
+        background: #000;
+        position: relative;
+      }
+      .preview iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+      }
+      .preview .preview-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 8px 14px;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.75), transparent);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        z-index: 2;
+      }
+      .preview .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ok);
+        box-shadow: 0 0 8px var(--ok);
+      }
+      .preview .dot.off {
+        background: var(--err);
+        box-shadow: 0 0 8px var(--err);
+      }
+      .preview .hint {
+        font-size: 12px;
+        color: var(--text-dim);
+      }
+      .preview .preview-bar select {
+        margin-left: auto;
+        background: rgba(20, 20, 30, 0.85);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 12px;
+        outline: none;
+      }
+      /* 配置区 */
+      .config {
+        padding: 20px;
+        overflow-y: auto;
+        background: var(--panel);
+      }
+      .config h2 {
+        font-size: 13px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 14px;
+      }
+      .video-select {
+        width: 100%;
+        padding: 10px 12px;
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        margin-bottom: 20px;
+        outline: none;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .row .label {
+        font-size: 14px;
+      }
+      .row .desc {
+        font-size: 12px;
+        color: var(--text-dim);
+        margin-top: 2px;
+      }
+      .switch {
+        position: relative;
+        width: 42px;
+        height: 24px;
+        flex-shrink: 0;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .switch .slider {
+        position: absolute;
+        inset: 0;
+        background: var(--border);
+        border-radius: 24px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .switch .slider::before {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        left: 3px;
+        top: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: 0.2s;
+      }
+      .switch input:checked + .slider {
+        background: var(--accent);
+      }
+      .switch input:checked + .slider::before {
+        transform: translateX(18px);
+      }
+      .export-btn {
+        width: 100%;
+        margin-top: 20px;
+        padding: 12px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .export-btn:hover {
+        background: var(--accent-2);
+      }
+      .export-btn:disabled {
+        background: var(--border);
+        cursor: not-allowed;
+        color: var(--text-dim);
+      }
+      .result {
+        margin-top: 14px;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.6;
+        max-height: 220px;
+        overflow-y: auto;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        white-space: pre-wrap;
+        color: var(--text-dim);
+      }
+      .result .ok {
+        color: var(--ok);
+      }
+      .result .err {
+        color: var(--err);
+      }
+      /* 时间轴（剪映式：左侧轨道名 + 右侧时间线素材条） */
+      .timeline {
+        height: 226px;
+        flex-shrink: 0;
+        border-top: 1px solid var(--border);
+        background: var(--panel);
+        display: flex;
+        flex-direction: column;
+      }
+      .timeline-head {
+        padding: 8px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .timeline-head h3 {
+        font-size: 13px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+      }
+      .timeline-restore {
+        background: none;
+        border: none;
+        color: var(--accent-2);
+        cursor: pointer;
+        font-size: 12px;
+        text-decoration: underline;
+      }
+      .assets-reset {
+        background: none;
+        border: 1px solid var(--border);
+        color: var(--text-dim);
+        font-size: 12px;
+        border-radius: 6px;
+        padding: 3px 10px;
+        margin-left: auto;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .assets-reset:hover {
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      .timeline-body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+      }
+      .timeline-labels {
+        width: 128px;
+        flex-shrink: 0;
+        border-right: 1px solid var(--border);
+        background: var(--panel-2);
+      }
+      .timeline-label {
+        height: 30px;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        font-size: 12px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .timeline-label.ruler {
+        color: var(--text-dim);
+        font-size: 11px;
+      }
+      .timeline-canvas {
+        flex: 1;
+        min-width: 0;
+        overflow: auto;
+        position: relative;
+      }
+      .timeline-ruler {
+        height: 30px;
+        position: relative;
+        border-bottom: 1px solid var(--border);
+      }
+      .timeline-ruler .tick {
+        position: absolute;
+        bottom: 0;
+        height: 8px;
+        width: 1px;
+        background: var(--border);
+      }
+      .timeline-ruler .tick-label {
+        position: absolute;
+        bottom: 11px;
+        font-size: 10px;
+        color: var(--text-dim);
+        font-family: var(--mono);
+        transform: translateX(-50%);
+      }
+      .track-row {
+        height: 30px;
+        position: relative;
+        border-bottom: 1px solid var(--border);
+      }
+      .clip {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        border-radius: 5px;
+        padding: 0 6px;
+        font-size: 11px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow: hidden;
+        white-space: nowrap;
+        color: #fff;
+        min-width: 6px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      }
+      .clip .clip-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .clip .clip-actions {
+        display: none;
+        gap: 2px;
+        flex-shrink: 0;
+      }
+      .clip:hover .clip-actions {
+        display: flex;
+      }
+      .clip .clip-actions button {
+        background: rgba(0, 0, 0, 0.4);
+        border: none;
+        color: #fff;
+        cursor: pointer;
+        font-size: 11px;
+        border-radius: 3px;
+        padding: 1px 4px;
+        line-height: 1;
+      }
+      .clip .clip-actions button:hover {
+        background: rgba(0, 0, 0, 0.7);
+      }
+      .clip.hidden-clip {
+        opacity: 0.4;
+        background-image: repeating-linear-gradient(
+          45deg,
+          rgba(0, 0, 0, 0.3) 0 4px,
+          transparent 4px 8px
+        );
+      }
+      .timeline-empty {
+        position: absolute;
+        inset: 30px 0 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: var(--text-dim);
+      }
+      .footer {
+        margin-top: 16px;
+        font-size: 11px;
+        color: var(--text-dim);
+        text-align: center;
+        line-height: 1.8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>🎬 我的 Remotion 视频制作器</h1>
+      <span class="badge">导出配置（RenderConfig）</span>
+    </div>
+    <div class="layout">
+      <div class="preview">
+        <div class="preview-bar">
+          <span class="dot" id="studio-dot"></span>
+          <span class="hint" id="studio-hint">检测预览中…</span>
+          <select id="preview-select" title="预览切换"></select>
+        </div>
+        <iframe id="preview-frame" title="视频预览" src="about:blank"></iframe>
+      </div>
+      <div class="config">
+        <h2>导出设置</h2>
+        <select id="video-select" class="video-select"></select>
+
+        <div class="row">
+          <div>
+            <div class="label">🎵 导出音频</div>
+            <div class="desc">includeAudio — 最终视频是否带配音</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="include-audio" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="label">📝 烧录字幕</div>
+            <div class="desc">includeSubtitles — 字幕渲染进画面</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="include-subtitles" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="label">📄 导出 SRT</div>
+            <div class="desc">exportSubtitleFile — 额外生成 .srt 字幕文件</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="export-srt" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button class="export-btn" id="export-btn">开始导出</button>
+        <div class="result" id="result" hidden></div>
+        <div class="footer">
+          导出产物位于 <code>out/</code> 目录<br />
+          铁律 1：预览永远全开 · 铁律 2：导出由 RenderConfig 统一决定
+        </div>
+      </div>
+    </div>
+
+    <!-- 时间轴（剪映式：左侧轨道名 + 右侧时间线素材条） -->
+    <div class="timeline">
+      <div class="timeline-head">
+        <h3>时间轴</h3>
+        <button id="timeline-restore" class="timeline-restore" hidden></button>
+        <button id="assets-reset" class="assets-reset" title="恢复全部素材（含已删除）">重置</button>
+      </div>
+      <div class="timeline-body">
+        <div class="timeline-labels">
+          <div class="timeline-label ruler">时间</div>
+          <div class="timeline-label" style="color:#6366f1">🎨 画面轨</div>
+          <div class="timeline-label" style="color:#e6a23c">✏️ 文字轨</div>
+          <div class="timeline-label" style="color:#34d399">📝 字幕轨</div>
+          <div class="timeline-label" style="color:#f87171">🔊 音频轨</div>
+        </div>
+        <div class="timeline-canvas" id="timeline-canvas">
+          <div class="timeline-ruler" id="timeline-ruler"></div>
+          <div class="track-row" id="track-row-visual"></div>
+          <div class="track-row" id="track-row-text"></div>
+          <div class="track-row" id="track-row-subtitle"></div>
+          <div class="track-row" id="track-row-audio"></div>
+          <div class="timeline-empty" id="timeline-empty" hidden>加载素材清单…</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let compositions = [];
+      let studioUrl = "";
+
+      const log = (html, cls = "") => {
+        const box = $("result");
+        box.hidden = false;
+        box.insertAdjacentHTML("beforeend", `<div class="${cls}">${html}</div>`);
+        box.scrollTop = box.scrollHeight;
+      };
+      const clearLog = () => {
+        $("result").hidden = true;
+        $("result").innerHTML = "";
+      };
+
+      const init = async () => {
+        const res = await fetch("/api/config");
+        const cfg = await res.json();
+        compositions = cfg.compositions;
+        studioUrl = cfg.studioUrl;
+
+        const opts = cfg.compositions
+          .map((c) => `<option value="${c.id}">${c.label}</option>`)
+          .join("");
+        $("video-select").innerHTML = opts;
+        $("preview-select").innerHTML = opts;
+
+        $("video-select").addEventListener("change", () => {
+          syncPreview();
+          loadAssets($("video-select").value);
+        });
+        $("preview-select").addEventListener("change", (e) => {
+          $("video-select").value = e.target.value;
+          syncPreview();
+          loadAssets($("video-select").value);
+        });
+        syncPreview();
+        loadAssets($("video-select").value);
+        checkStudio(cfg.studioUrl);
+      };
+
+      const syncPreview = () => {
+        const id = $("video-select").value;
+        $("preview-select").value = id;
+        // t= 时间戳：切换视频 / 素材编辑后强制 iframe 重新加载（Studio 忽略未知 query）
+        $("preview-frame").src = studioUrl ? `${studioUrl}/${id}?t=${Date.now()}` : "about:blank";
+      };
+
+      // Studio 预览 iframe 直接内嵌 Remotion Studio 的对应 composition
+      const checkStudio = (baseUrl) => {
+        const dot = $("studio-dot");
+        const hint = $("studio-hint");
+        if (!baseUrl) {
+          dot.className = "dot off";
+          hint.textContent = "Studio 未启动 · 请先运行 启动Studio.bat";
+          return;
+        }
+        const url = baseUrl.replace(/\/$/, "");
+        dot.className = "dot";
+        hint.textContent = "Remotion Studio 在线 · 预览永远全开";
+        $("preview-frame").src = `${url}/${$("video-select").value}`;
+      };
+
+      // ---------- 时间轴（剪映式：左轨道名 + 右时间线素材条） ----------
+      // 铁律：素材状态是"编辑状态"，预览与导出都生效；
+      //       RenderConfig 三开关仍只影响导出（预览永远全开）。
+      const TRACK_META = {
+        visual: { icon: "🎨", label: "画面轨", color: "#6366f1" },
+        text: { icon: "✏️", label: "文字轨", color: "#e6a23c" },
+        subtitle: { icon: "📝", label: "字幕轨", color: "#34d399" },
+        audio: { icon: "🔊", label: "音频轨", color: "#f87171" },
+      };
+      const TRACK_ORDER = ["visual", "text", "subtitle", "audio"];
+      let assetManifest = null;
+      let assetState = {};
+      let totalDuration = 0;
+
+      const fmtTime = (s) => {
+        if (!Number.isFinite(s)) return "—";
+        if (s < 60) return `${s.toFixed(1)}s`;
+        return `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+      };
+
+      const pct = (s) => (totalDuration > 0 ? (s / totalDuration) * 100 : 0);
+
+      const buildRuler = () => {
+        if (!totalDuration) return "";
+        const step = totalDuration > 120 ? 10 : 5;
+        let html = "";
+        for (let t = 0; t <= totalDuration + 0.001; t += step) {
+          html += `<div class="tick" style="left:${pct(t)}%"></div>
+            <div class="tick-label" style="left:${pct(t)}%">${fmtTime(t)}</div>`;
+        }
+        return html;
+      };
+
+      const loadAssets = async (compositionId) => {
+        assetManifest = null;
+        assetState = {};
+        totalDuration = 0;
+        $("timeline-ruler").innerHTML = "";
+        for (const t of TRACK_ORDER) $(`track-row-${t}`).innerHTML = "";
+        const empty = $("timeline-empty");
+        empty.hidden = false;
+        empty.textContent = "加载素材清单…";
+        $("timeline-restore").hidden = true;
+        try {
+          const res = await fetch(`/api/assets/${compositionId}`);
+          if (!res.ok) {
+            empty.textContent = "该视频未登记素材清单";
+            return;
+          }
+          const data = await res.json();
+          assetManifest = data.manifest;
+          assetState = data.state || {};
+          totalDuration = (assetManifest.durationInFrames || 0) / (assetManifest.fps || 30);
+        } catch {
+          empty.textContent = "素材清单加载失败";
+          return;
+        }
+        renderTimeline();
+      };
+
+      const renderTimeline = () => {
+        const empty = $("timeline-empty");
+        if (!assetManifest || !Array.isArray(assetManifest.assets)) {
+          empty.hidden = false;
+          empty.textContent = "该视频未登记素材清单";
+          $("timeline-ruler").innerHTML = "";
+          return;
+        }
+        empty.hidden = true;
+        $("timeline-ruler").innerHTML = buildRuler();
+
+        for (const t of TRACK_ORDER) {
+          const row = $(`track-row-${t}`);
+          const assets = assetManifest.assets.filter(
+            (a) => a.type === t && !assetState[a.id]?.removed,
+          );
+          if (!assets.length) {
+            row.innerHTML = "";
+            continue;
+          }
+          const meta = TRACK_META[t];
+          row.innerHTML = assets
+            .map((a) => {
+              const hidden = assetState[a.id]?.visible === false;
+              return `<div class="clip${hidden ? " hidden-clip" : ""}" data-id="${a.id}"
+                style="left:${pct(a.start)}%;width:${Math.max(pct(a.end - a.start), 1.2)}%;background:${meta.color}55;border:1px solid ${meta.color}">
+                <span class="clip-name" title="${a.name}">${a.name}</span>
+                <span class="clip-actions">
+                  <button data-action="toggle-visible" title="${hidden ? "显示" : "隐藏"}">${hidden ? "🙈" : "👁"}</button>
+                  <button data-action="remove" title="删除素材">🗑</button>
+                </span>
+              </div>`;
+            })
+            .join("");
+        }
+
+        const removedCount = Object.values(assetState).filter((s) => s?.removed).length;
+        const restore = $("timeline-restore");
+        restore.hidden = removedCount === 0;
+        if (removedCount) restore.textContent = `已删除 ${removedCount} 项 · 恢复全部`;
+      };
+
+      const saveAssetState = async () => {
+        const compositionId = $("video-select").value;
+        try {
+          await fetch(`/api/assets/${compositionId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ state: assetState }),
+          });
+        } catch {
+          log("✗ 素材状态保存失败（面板服务未运行？）", "err");
+        }
+        // 刷新预览让删除/隐藏立即生效（跨域 iframe 不能直接 reload，用时间戳强制重载）
+        const id = $("video-select").value;
+        $("preview-frame").src = studioUrl ? `${studioUrl}/${id}?t=${Date.now()}` : "about:blank";
+      };
+
+      const handleAssetAction = (action, id) => {
+        const cur = assetState[id] || {};
+        if (action === "toggle-visible") {
+          assetState[id] = { ...cur, visible: cur.visible === false ? true : false };
+        } else if (action === "remove") {
+          assetState[id] = { ...cur, removed: true };
+        }
+        renderTimeline();
+        saveAssetState();
+      };
+
+      $("timeline-canvas").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        handleAssetAction(btn.dataset.action, btn.dataset.id);
+      });
+
+      $("assets-reset").addEventListener("click", () => {
+        assetState = {};
+        renderTimeline();
+        saveAssetState();
+      });
+
+      $("timeline-restore").addEventListener("click", () => {
+        for (const k of Object.keys(assetState)) {
+          delete assetState[k].removed;
+          if (!Object.keys(assetState[k]).length) delete assetState[k];
+        }
+        renderTimeline();
+        saveAssetState();
+      });
+
+      $("export-btn").addEventListener("click", async () => {
+        const btn = $("export-btn");
+        btn.disabled = true;
+        btn.textContent = "导出中…";
+        clearLog();
+        log("⏳ 已提交导出，日志输出到终端…", "ok");
+
+        const renderConfig = {
+          includeAudio: $("include-audio").checked,
+          includeSubtitles: $("include-subtitles").checked,
+          exportSubtitleFile: $("export-srt").checked,
+        };
+        const composition = $("video-select").value;
+
+        try {
+          const res = await fetch("/render", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ composition, renderConfig }),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            log(
+              `✓ 已开始导出 <b>${composition}</b><br/>→ out/${composition}.mp4${
+                renderConfig.exportSubtitleFile ? `<br/>→ out/${composition}.srt` : ""
+              }`,
+              "ok",
+            );
+          } else {
+            log(`✗ ${data.error || "导出失败"}`, "err");
+          }
+        } catch (err) {
+          log(`✗ 请求失败: ${err.message}`, "err");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "开始导出";
+        }
+      });
+
+      init();
+    </script>
+  </body>
+</html>
