@@ -981,7 +981,7 @@ export const TianYiGuiRenAlt: React.FC<{
       {/* 牛羊闪现音效（42.3s/42.65s 播放） */}
       {renderConfig.includeAudio && (
         <>
-          <Sequence from={sec(42.3)} durationInFrames={18} hidden>
+          <Sequence from={sec(42.3)} durationInFrames={18}>
             <Audio src={staticFile("ding-ox.mp3")} />
           </Sequence>
           <Sequence from={sec(42.9)} durationInFrames={18} hidden>
