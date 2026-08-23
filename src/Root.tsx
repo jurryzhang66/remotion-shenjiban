@@ -11,17 +11,26 @@ import type { ComponentType } from "react";
 import { z } from "zod";
 
 // ============ 正式视频模块（遵循模块化规范） ============
-import { Wuxing, wuxingDurationInFrames } from "./projects/YiXueTutorial/wuxing";
+import {
+  Wuxing,
+  wuxingDurationInFrames,
+} from "./projects/YiXueTutorial/wuxing";
 import {
   TwelveEarthlyBranches,
   twelveBranchesDurationInFrames,
 } from "./projects/YiXueTutorial/twelve-branches";
+import {
+  PalmBranches,
+  palmBranchesDurationInFrames,
+} from "./projects/YiXueTutorial/palm-branches";
 import {
   TianYiGuiRen,
   guirenDurationInFrames,
   TianYiGuiRenAlt,
   guirenAltDurationInFrames,
 } from "./videos/tianyi-guiren";
+// ============ 测试项目（用于验证 Composition 删除行为） ============
+import { Abc, abcDurationInFrames } from "./projects/abc";
 
 // ============ 渲染配置（导出配置 + 参数化 schema） ============
 import { DEFAULT_RENDER_CONFIG, renderConfigSchema } from "./config/render";
@@ -34,7 +43,10 @@ import { RVE_TEMPLATE_DEFS } from "./preview/RveTemplates";
 // ============ 归档示例（脚手架自带/一次性，不参与共享规范） ============
 import { HelloWorld, myCompSchema } from "./videos/_archive/HelloWorld";
 import { Logo, myCompSchema2 } from "./videos/_archive/HelloWorld/Logo";
-import { TextAnimation, textAnimationSchema } from "./videos/_archive/TextAnimation";
+import {
+  TextAnimation,
+  textAnimationSchema,
+} from "./videos/_archive/TextAnimation";
 import { ChapterSequence } from "./videos/_archive/ChapterSequence";
 import { MapRoute } from "./videos/_archive/MapRoute";
 import { GenealogyTree } from "./videos/_archive/Genealogy/GenealogyTree";
@@ -130,6 +142,11 @@ const guirenAltSchema = z.object({
   renderConfig: renderConfigSchema,
   showRing: z.boolean().optional(),
 });
+const palmRenderSchema = z.object({
+  includeAudio: z.boolean(),
+  includeSubtitles: z.boolean(),
+  exportSubtitleFile: z.boolean(),
+});
 
 /** 正式视频注册表：加新视频在这里加一行 */
 const VIDEO_DEFS: VideoDef[] = [
@@ -149,14 +166,30 @@ const VIDEO_DEFS: VideoDef[] = [
     ...LANDSCAPE,
     schema: renderConfigSchema,
   }),
-  // 天乙贵人
+  // 十二地支掌（照片底 + 关系连线，仅横屏+竖屏两个变体，字幕音频走 renderConfig 开关）
+  ...variantsTwo({
+    id: "PalmBranches",
+    component: PalmBranches,
+    durationInFrames: palmBranchesDurationInFrames,
+    ...LANDSCAPE,
+    schema: palmRenderSchema,
+  }).map((def) => ({
+    ...def,
+    defaultProps: {
+      ...def.defaultProps,
+      includeAudio: true,
+      includeSubtitles: true,
+      exportSubtitleFile: false,
+    },
+  })),
+  // 天乙贵人（仅保留竖屏纯画面一个变体）
   ...variants({
     id: "TianYiGuiRen",
     component: TianYiGuiRen,
     durationInFrames: guirenDurationInFrames,
     ...LANDSCAPE,
     schema: renderConfigSchema,
-  }),
+  }).filter((def) => def.id === "TianYiGuiRen-Vertical-NoSub"),
   // 天乙贵人（简化版 div+Img，对比候选）
   ...variantsTwo({
     id: "TianYiGuiRenAlt",
@@ -188,7 +221,10 @@ const ARCHIVE_DEFS: VideoDef[] = [
     durationInFrames: 150,
     ...LANDSCAPE,
     schema: myCompSchema2,
-    defaultProps: { logoColor1: "#91dAE2" as const, logoColor2: "#86A8E7" as const },
+    defaultProps: {
+      logoColor1: "#91dAE2" as const,
+      logoColor2: "#86A8E7" as const,
+    },
   },
   {
     id: "TextAnimation",
@@ -205,9 +241,13 @@ const ARCHIVE_DEFS: VideoDef[] = [
       accentColor: "#7c3aed",
     },
   },
-  { id: "ChapterSequence", component: ChapterSequence, durationInFrames: 720, ...LANDSCAPE },
+  {
+    id: "ChapterSequence",
+    component: ChapterSequence,
+    durationInFrames: 720,
+    ...LANDSCAPE,
+  },
   { id: "MapRoute", component: MapRoute, durationInFrames: 600, ...LANDSCAPE },
-  { id: "Genealogy", component: GenealogyTree, durationInFrames: 2700, ...LANDSCAPE },
 ];
 
 /** 预览型 Composition（非交付视频，仅开发用） */
@@ -262,6 +302,32 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={def.defaultProps as any}
         />
       ))}
+      {/*
+       * 保持测试 Composition 为静态 JSX：Remotion Studio 的官方“Delete..."
+       * 使用 AST codemod 删除 <Composition> 节点。若放入 VIDEO_DEFS.map，
+       * Studio 无法定位这个 Composition，UI 删除会失败。
+       */}
+
+      <Composition
+        id="Genealogy"
+        component={GenealogyTree}
+        durationInFrames={2700}
+        fps={FPS}
+        width={LANDSCAPE.width}
+        height={LANDSCAPE.height}
+      />
+      <Composition
+        id="PalmBranches-Calibration"
+        component={PalmBranches}
+        durationInFrames={palmBranchesDurationInFrames}
+        fps={FPS}
+        width={PORTRAIT.width}
+        height={PORTRAIT.height}
+        defaultProps={{
+          calibration: true,
+          renderConfig: { ...DEFAULT_RENDER_CONFIG },
+        }}
+      />
       {RVE_TEMPLATE_DEFS.map((def) => (
         <Composition
           key={def.id}

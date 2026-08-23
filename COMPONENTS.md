@@ -19,41 +19,63 @@
 
 ---
 
-## 二、目标目录结构
+## 二、目录结构（当前实际，2026-08-23）
 
 ```
 src/
 ├── Root.tsx                    # 唯一注册入口（配置数组统一注册，不写业务）
+├── index.ts                    # 入口文件（registerRoot）
+├── index.css                   # 全局样式
+├── images.d.ts                 # 静态图片资源类型声明
+├── MyComposition.tsx           # 旧平铺死代码（用户要求保留：勿删、勿引用；Composition id 由 Root 承接）
+├── TianYiGuiRen.tsx            # 旧平铺死代码（同上；新实现走 videos/tianyi-guiren/）
+├── TianYiGuiRenAlt.tsx         # 旧平铺死代码（同上）
+├── TwelveEarthlyBranches.tsx   # 旧平铺死代码（同上；新实现走 projects/YiXueTutorial/twelve-branches/）
 │
-├── components/                 # ★ 公共积木库（经过多项目验证的积木，按类别分组）
+├── components/                 # ★ 公共积木库（多项目验证后晋升，双维度分类）
 │   ├── Animation_Library.md    # ★ 积木调用手册（速查表，见 §四.4；新增积木必须更新）
 │   ├── text/                   #   载体维度：文字效果
+│   │   ├── CountdownTimer/     #     倒数计时（RVE 收编）
+│   │   ├── MatrixRain/         #     矩阵雨（RVE 收编）
+│   │   └── Subtitle/           #     字幕
 │   ├── shape/                  #   载体维度：图形效果
-│   ├── image/                  #   载体维度：图片效果
-│   ├── media/                  #   载体维度：视频/音频效果（低频）
-│   ├── animation/              #   行为维度：包裹任意内容的通用动效（FadeIn/ScaleIn…）
-│   ├── layout/                 #   行为维度：结构/布局（低频）
-│   └── …                       #   新类别按需添加（禁止 utility 类"垃圾桶"）
+│   │   ├── AreaChart/          #     面积图（RVE 收编）
+│   │   ├── BarChart/           #     柱状图（RVE 收编）
+│   │   ├── BranchNode/         #     地支节点（五行色圆 + 汉字）
+│   │   ├── DonutChart/         #     环形图（RVE 收编）
+│   │   └── NotificationPop/    #     通知弹窗（RVE 收编）
+│   ├── BranchNode.tsx          #   re-export 兼容层（→ shape/BranchNode）
+│   ├── Subtitle.tsx            #   re-export 兼容层（→ text/Subtitle）
+│   ├── image/ media/ animation/ layout/   # 预留类别（暂无积木，按需添加）
+│   └── …                       # 新类别按需添加（禁止 utility 类"垃圾桶"）
 │       └── <EffectName>/       # 每个积木固定四件套（见 §四）
 │
 ├── projects/                   # ★ 项目（完整作品/系列，项目与积木彻底分离）
-│   ├── ElectromagneticInduction/
-│   │   ├── index.ts            # 项目出口：导出该项目所有 Composition 组件+时长
-│   │   ├── ElectromagneticInduction.tsx
-│   │   ├── components/         # ← 项目专属积木（尚未晋升）
-│   │   │   └── CurrentFlow/
-│   │   ├── assets/             # 项目私有资源
-│   │   └── README.md
-│   ├── YiXueTutorial/          # 易学教程系列（现有 3 个视频的归属，见 §六）
+│   ├── abc/                    #   测试项目（验证 Composition 删除行为）
+│   │   ├── index.ts            #     项目出口
+│   │   └── Abc.tsx
+│   ├── YiXueTutorial/          #   易学教程系列（现有 4 个视频的归属，见 §六）
+│   │   ├── index.ts            #     系列出口（wuxing + twelve-branches；palm-branches 暂未加入）
+│   │   ├── README.md
+│   │   ├── wuxing/             #     五行生克
+│   │   ├── twelve-branches/    #     十二地支
+│   │   ├── palm-branches/      #     十二地支掌（照片底 + 关系连线；含 audio/、subtitles/）
+│   │   └── twelve-branches-palm/  # （空目录，待用）
 │   └── …
 │
+├── config/                     # 全局配置（render.ts 渲染三开关 / subtitles.ts 字幕）
+├── types/                      # 全局类型（render.ts / assets.ts）
 ├── theme/                      # 设计令牌（colors/typography/layouts）——零件层
-├── lib/                        # 工具（time/circle）——零件层
-├── animations/                 # 纯函数动画（flash 等）——零件层
-├── data/                       # 共享静态数据（地支表/天干表等）——零件层
-├── preview/                    # 开发用陈列页（Showcase）
-└── videos/                     # ★ 过渡态：现有视频尚未迁移前的临时位置
-    └── _archive/               # 归档示例（不参与规范）
+├── lib/                        # 工具（time/circle/srt/useAssetState）——零件层
+├── animations/                 # 纯函数动画（flash）——零件层
+├── data/                       # 共享静态数据（branches/stems/palm-positions/palm-relations）——零件层
+├── preview/                    # 开发用陈列页（Showcase 积木陈列 + RveTemplates 模板预览）
+├── scenes/                     # （空目录，待用）
+└── videos/                     # ★ 过渡态：尚未迁移到 projects/ 的视频
+    ├── tianyi-guiren/          #   天乙贵人（打磨中，暂不迁移，见 §六待办）
+    └── _archive/               #   归档示例（不参与规范）
+
+scripts/                        # 离线工具脚本（配音静音分析/字幕导出/渲染等，不进 src/）
 ```
 
 **关系图：**
@@ -120,6 +142,14 @@ src/
 
 ## 四、公共积木规范（components/）
 
+### 4.0 AI 可执行规则
+
+- 每个公共积木必须拥有稳定 ID，登记在 `components/Animation_Library.md`；路径和分类变化不改变 ID。
+- 生命周期统一使用 `experimental`、`stable`、`deprecated`、`archived`。
+- Codex 默认只选择 `stable`；`experimental` 需说明，`deprecated`/`archived` 默认不调用。
+- 新增前必须搜索现有积木；可组合实现的效果不得重复创建。
+- 优先扩展已有积木的通用 Props；只有职责变化或 API 明显复杂化时才新建。
+
 ### 4.1 四件套
 
 | 文件 | 职责 |
@@ -143,9 +173,14 @@ src/
 
 ### 4.4 积木调用手册（Animation_Library.md）
 
-- **位置**：`components/Animation_Library.md`，是公共积木的**调用速查表**（效果 → 积木 → 用法）。
+- **位置**：`components/Animation_Library.md`，是公共积木的**注册表 + 调用速查表**（ID/状态 → 效果 → 积木 → 用法）。
 - **用途**：AI/人在决定"当前画面需要什么效果、有没有现成积木、怎么调用"时，**第一站查它**。
 - **铁律**：**每个新积木加入公共库时，必须同步更新本手册**（否则视为未完成）；修改 props 也要同步。
+
+### 4.5 归档规则
+
+- `videos/_archive/` 和标记为 `archived` 的积木只保留历史参考，不参与新功能候选，不主动修改。
+- 归档优先采用可恢复的移动或状态标记，不因“暂时不用”直接删除。
 
 ---
 
@@ -223,6 +258,15 @@ projects/<ProjectName>/
 
 > 说明：十天干罗盘暂为视频内联实现（未晋升公共库）；`data/stems.ts` 已是共享零件层。天乙贵人画面仍在打磨，暂不迁移 `projects/YiXueTutorial/`。
 
+### 目录架构更新（2026-08-23）
+
+| 变更 | 说明 | 状态 |
+|---|---|---|
+| `projects/YiXueTutorial/palm-branches/` | 十二地支掌（照片底 + 关系连线；含 audio/、subtitles/ 分离）落地项目内 | ✅ 已在项目内（暂未加入系列 index.ts 出口，定稿后补） |
+| `src/config/`、`src/types/` | 全局配置（render.ts 渲染三开关、subtitles.ts 字幕）与全局类型（render.ts、assets.ts）目录 | ✅ 已纳入架构图 |
+| `src/scenes/`、`projects/YiXueTutorial/twelve-branches-palm/` | 空目录 | ⏸ 待用 |
+| `scripts/` | 离线工具脚本（配音静音分析/字幕导出/渲染等，不进 src/） | ✅ 已纳入架构图 |
+
 ### 待办（用户未触发）
 
 - `videos/tianyi-guiren` → `projects/YiXueTutorial/tianyi-guiren/`：**天乙贵人画面仍在打磨中，暂不迁移**（等定稿后一次搬到位）。
@@ -232,6 +276,19 @@ projects/<ProjectName>/
 ---
 
 ## 七、预览方式
+
+### 7.0 Studio UI 管理限制
+
+Remotion Studio 的删除、重命名和复制操作通过 AST codemod 修改源码。需要支持这些 UI 操作的 Composition，必须在 `Root.tsx` 中直接注册为静态 `<Composition id="..." />`；放在 `VIDEO_DEFS.map()`、`ARCHIVE_DEFS.map()` 或其他动态注册数组中的 Composition 无法被官方 codemod 定位。
+
+### 7.1 横竖屏与时序规则
+
+- 横屏和竖屏必须共用同一个视频组件、数据和动画逻辑；差异只进入项目 `config.ts` 的 `landscape` / `portrait` 布局表。
+- 共享地支坐标使用归一化 `0～1` 值，节点通过掌图区域换算到像素，不使用屏幕绝对坐标。
+- 音画对齐以同项目 `.srt` 和音频静音边界为依据；字幕时间变化时同步更新 `NODE_STARTS`、关系起点和段落边界。
+- `includeAudio` 和 `includeSubtitles` 控制预览画面；`exportSubtitleFile` 只控制 SRT 导出，不改变画面。
+- Inspector 中确认的图片 Offset/Scale 必须转换为布局参数后，将 Inspector 临时变换归零。
+- 地支逐点校准使用独立校准页 `public/palm-calibrator.html`（端口由静态服务器提供），校准结果写回 `src/data/palm-positions.ts`。
 
 | 目标 | 方法 |
 |---|---|
@@ -264,4 +321,6 @@ projects/<ProjectName>/assets/   # 项目私有资源（不入公共库）
 - [ ] 新积木：**先放项目内**，只有第二个真实项目需要才晋升
 - [ ] 公共积木：四件套完整 + 已加入 Showcase + 已更新本文件总表 + **已更新 Animation_Library.md**
 - [ ] 依赖单向：积木 → 零件层；项目 → 公共库+零件层；禁止项目间横向依赖
+- [ ] 每个公共积木有稳定 ID 和生命周期状态；归档内容默认不参与开发
+- [ ] 已检索现有积木，确认没有可组合或可扩展的实现
 - [ ] 视觉走 theme/，不硬编码色值；帧号走 config.ts，不硬编码

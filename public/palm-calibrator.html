@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PalmBranches 地支校准器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #202124; color: #eee; font: 14px system-ui, sans-serif; }
+    main { display: flex; gap: 18px; padding: 18px; align-items: flex-start; }
+    #stage { position: relative; width: min(72vw, 760px); aspect-ratio: 1; background: #fff; overflow: hidden; }
+    #stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
+    #stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .node { cursor: grab; }
+    .node:active { cursor: grabbing; }
+    .panel { width: 360px; background: #2b2d31; padding: 16px; border-radius: 8px; }
+    button { border: 0; border-radius: 5px; padding: 8px 12px; margin: 0 6px 10px 0; cursor: pointer; }
+    textarea { width: 100%; height: 330px; background: #17181a; color: #d7f7d7; border: 1px solid #555; font: 12px ui-monospace, monospace; }
+    p { color: #bbb; line-height: 1.5; }
+  </style>
+</head>
+<body>
+<main>
+  <div id="stage">
+    <img src="img/shouzhang.jpg" alt="掌图" />
+    <svg viewBox="0 0 1 1" id="canvas"></svg>
+  </div>
+  <aside class="panel">
+    <h2>地支位置校准</h2>
+    <p>直接拖动任意一个地支圆点。完成后点击“复制坐标”，把结果发给 Codex 或粘回 palm-positions.ts。</p>
+    <button id="copy">复制坐标</button>
+    <button id="reset">恢复初始</button>
+    <textarea id="output" readonly></textarea>
+  </aside>
+</main>
+<script>
+const initial = [
+  ['子',.6103,.5023],['丑',.5147,.4739],['寅',.4278,.4916],['卯',.3977,.3942],['辰',.3765,.2861],['巳',.3446,.1745],
+  ['午',.5200,.0948],['未',.6528,.1426],['申',.7910,.3304],['酉',.7627,.4048],['戌',.7361,.4845],['亥',.6883,.5625]
+];
+let points = initial.map(([name,x,y]) => ({name,x,y}));
+const svg = document.getElementById('canvas');
+const output = document.getElementById('output');
+let active = null;
+function render() {
+  svg.innerHTML = points.map((p,i) => `<g class="node" data-i="${i}" transform="translate(${p.x} ${p.y})"><circle r=".035" fill="#d92727" stroke="#fff" stroke-width=".004"/><text text-anchor="middle" dominant-baseline="central" fill="#fff" font-size=".035" font-weight="700">${p.name}</text></g>`).join('');
+  svg.querySelectorAll('.node').forEach(el => el.addEventListener('pointerdown', e => {
+    active = Number(el.dataset.i); el.setPointerCapture(e.pointerId); e.preventDefault();
+  }));
+  updateOutput();
+}
+function move(e) {
+  if (active === null) return;
+  const r = svg.getBoundingClientRect();
+  points[active].x = Math.max(0, Math.min(1, (e.clientX-r.left)/r.width));
+  points[active].y = Math.max(0, Math.min(1, (e.clientY-r.top)/r.height));
+  render();
+}
+svg.addEventListener('pointermove', move);
+svg.addEventListener('pointerup', () => active = null);
+function updateOutput() { output.value = points.map(p => `{ name: "${p.name}", x: ${p.x.toFixed(4)}, y: ${p.y.toFixed(4)} },`).join('\n'); }
+document.getElementById('reset').onclick = () => { points = initial.map(([name,x,y]) => ({name,x,y})); render(); };
+document.getElementById('copy').onclick = async () => { await navigator.clipboard.writeText(output.value); document.getElementById('copy').textContent = '已复制'; setTimeout(() => document.getElementById('copy').textContent = '复制坐标', 1000); };
+render();
+</script>
+</body>
+</html>
