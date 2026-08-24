@@ -254,7 +254,13 @@ export const TwelveEarthlyBranches: React.FC<{
   });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: BG_COLOR, opacity: globalOpacity }}>
+    <AbsoluteFill
+      style={{
+        backgroundColor: BG_COLOR,
+        opacity: globalOpacity,
+        scale: 1.001,
+      }}
+    >
       {/* ============ SVG 圆环层(节点+连接+标注,整体可旋转) ============ */}
       <svg
         viewBox={`0 0 ${width} ${height}`}

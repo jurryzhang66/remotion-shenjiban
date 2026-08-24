@@ -375,7 +375,7 @@ export const Wuxing: React.FC<{
           : "— 五行生克总图 —";
 
   return (
-    <AbsoluteFill style={{ backgroundColor: BG_COLOR }}>
+    <AbsoluteFill style={{ backgroundColor: BG_COLOR }} from={-30}>
       {/* 音频层（项目架构统一挂载，导出配置控制） */}
       {show("audio") && renderConfig.includeAudio && <AudioLayer />}
       {/* 主画面 */}

@@ -55,6 +55,7 @@ src/
 │   │   ├── index.ts            #     项目出口
 │   │   └── Abc.tsx
 │   ├── YiXueTutorial/          #   易学教程系列（现有 4 个视频的归属，见 §六）
+│   ├── TianSheRi/              #   天赦日科普视频（TianSheRi / TianSheRi-Vertical）
 │   │   ├── index.ts            #     系列出口（wuxing + twelve-branches；palm-branches 暂未加入）
 │   │   ├── README.md
 │   │   ├── wuxing/             #     五行生克
@@ -191,14 +192,16 @@ scripts/                        # 离线工具脚本（配音静音分析/字幕
 - **一个完整作品/系列** = 一个项目文件夹（如 `YiXueTutorial` 易学教程系列）。
 - **不是每个视频镜头都建文件夹**：同一系列的多支视频共用一个项目目录。
 
-### 5.2 项目内部组织（自由，但遵循原则）
+### 5.2 项目内部组织（固定基础结构）
 
 ```
 projects/<ProjectName>/
 ├── index.ts            # 统一出口：导出该项目所有视频组件 + duration
 ├── README.md           # 项目说明 + 视频列表 + 预览方式
-├── components/         # 项目专属积木（未晋升）
-├── assets/             # 项目私有资源（图片/音频/字体）
+├── audio/              # 项目专属音频（可为空，用 .gitkeep 保留）
+├── subtitles/          # 项目专属字幕（可为空，用 .gitkeep 保留）
+├── assets/             # 项目专属图片、字体等素材（可为空）
+├── components/         # 项目专属积木（未晋升，可为空）
 └── <VideoName>/        # 一支视频 = 组装脚本（薄）
     ├── <VideoName>.tsx
     ├── config.ts       # 本视频时序（配音对齐点）
@@ -210,6 +213,45 @@ projects/<ProjectName>/
 - **禁止横向依赖**：`projects/A` 不得 import `projects/B` 的东西。
 - 项目只能从公共库（`components/`）、零件层（`theme/lib/animations/data/`）取能力。
 - 想用另一个项目的积木 → 先走晋升流程，再双方共用公共库。
+
+### 5.4 项目素材迁移规则
+
+项目专属素材默认归项目管理：
+
+```text
+src/projects/<ProjectName>/
+├── audio/
+├── subtitles/
+└── assets/
+```
+
+公共或大型素材集中放在：
+
+```text
+public/shared/
+├── fonts/
+├── logos/
+└── backgrounds/
+```
+
+当项目创建初期素材暂存在 `public/` 时，按以下流程迁移：
+
+1. 复制项目专属素材到对应项目目录。
+2. 修改代码和配置，改用项目内副本。
+3. 检查项目不再依赖原 `public/` 路径。
+4. 原始文件暂时保留，不自动删除或移动。
+5. 在项目 README 记录原始位置、当前使用位置和清理状态。
+6. 只有用户明确要求时，才清理原始文件。
+
+项目 README 使用以下记录格式：
+
+```md
+## 素材迁移记录
+
+- 原始位置：public/xxx.mp3
+- 当前使用：audio/xxx.mp3
+- 原文件：暂时保留，待人工清理
+```
 
 ---
 
@@ -226,6 +268,7 @@ projects/<ProjectName>/
 | Showcase 陈列 | 已含 Subtitle + BranchNode（plain/avatar）展位 | ✅ |
 | `projects/YiXueTutorial/` 项目壳 | index.ts + README | ✅ |
 | Root.tsx 引用 | wuxing/twelve-branches 走新路径，tianyi-guiren 保持 `videos/` | ✅ Composition id 全部不变 |
+| `projects/TianSheRi/` | 天赦日 65 秒科普项目，横竖屏共用业务逻辑 | ✅ 已注册静态 Composition |
 
 ### 外部模板收编（2026-08-21）
 
@@ -279,7 +322,7 @@ projects/<ProjectName>/
 
 ### 7.0 Studio UI 管理限制
 
-Remotion Studio 的删除、重命名和复制操作通过 AST codemod 修改源码。需要支持这些 UI 操作的 Composition，必须在 `Root.tsx` 中直接注册为静态 `<Composition id="..." />`；放在 `VIDEO_DEFS.map()`、`ARCHIVE_DEFS.map()` 或其他动态注册数组中的 Composition 无法被官方 codemod 定位。
+Remotion Studio 的删除、重命名、复制和拖入文件夹操作通过 AST codemod 修改源码。需要支持这些 UI 操作的 Composition，必须在 `Root.tsx` 中直接注册为静态 `<Composition id="..." />`，并作为根 JSX 的直接子节点；放在 `VIDEO_DEFS.map()`、`ARCHIVE_DEFS.map()` 或其他动态注册数组中的 Composition 无法被官方 codemod 定位。
 
 ### 7.1 横竖屏与时序规则
 
@@ -299,7 +342,7 @@ Remotion Studio 的删除、重命名和复制操作通过 AST codemod 修改源
 
 ## 八、音画对齐工作流
 
-1. 配音放 `projects/<名>/assets/` 或 `public/audio/`。
+1. 项目专属配音放 `projects/<名>/audio/`；公共或大型配音放 `public/shared/`。
 2. `scripts/` 下用 ffmpeg silencedetect 测静音边界。
 3. 把对齐点（秒）写入 `projects/<名>/<视频>/config.ts`，用 `sec()` 换算帧。
 4. **禁止在组件里硬编码帧号**。
@@ -308,11 +351,15 @@ Remotion Studio 的删除、重命名和复制操作通过 AST codemod 修改源
 
 ```
 public/                      # Remotion 运行时静态资源（staticFile 引用）
-├── audio/                   # 配音/音效
-├── images/                  # 全局共享图片
-└── fonts/                   # 中文字体（跨平台渲染一致）
+└── shared/                  # 多项目共用或大型资源
+    ├── fonts/
+    ├── logos/
+    └── backgrounds/
 
-projects/<ProjectName>/assets/   # 项目私有资源（不入公共库）
+src/projects/<ProjectName>/  # 项目私有资源与代码
+├── audio/
+├── subtitles/
+└── assets/
 ```
 
 ## 十、新增积木/项目的验收标准

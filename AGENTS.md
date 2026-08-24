@@ -10,6 +10,16 @@
 4. 公共库默认只选择 `stable`；`experimental` 需要向用户说明，`deprecated` 和 `archived` 默认禁止使用。
 5. 新效果第一次只服务一个项目时，放在 `projects/<Project>/components/`；第二个真实项目需要时才晋升公共库。
 
+## 项目素材管理
+
+- 项目专属音频、字幕和图片优先放在 `src/projects/<ProjectName>/audio/`、`subtitles/`、`assets/`。
+- 多个项目共用的字体、Logo、背景或大型媒体放在 `public/shared/`，不得在各项目重复复制大型公共素材。
+- 若素材最初位于 `public/`，先复制到项目目录并把代码、配置切换到项目副本，再检查旧路径是否仍被使用。
+- 复制完成后不得自动删除、移动或覆盖原始文件；原始文件由用户以后手动清理。
+- 项目 README 必须记录素材迁移的原始位置、当前使用位置和清理状态。
+- 项目之间禁止直接引用对方的 `audio/`、`subtitles/` 或 `assets/` 目录。
+- 新项目默认预留 `audio/`、`subtitles/`、`assets/`、`components/` 目录；暂时为空时用 `.gitkeep` 保留。
+
 ## 依赖边界
 
 允许方向：`projects → components → (theme | lib | animations | data)`。
@@ -24,7 +34,7 @@
 ## 修改与验收
 
 - 不得修改已有 Composition ID，除非用户明确要求。
-- 需要通过 Remotion Studio UI 删除、重命名或复制的 Composition，必须在 `Root.tsx` 中直接写成静态 `<Composition id="..." />`；不得放进数组 `.map()` 或其他动态生成函数。动态注册的 Composition 只能通过代码修改。
+- 需要通过 Remotion Studio UI 删除、重命名、复制或拖入文件夹的 Composition，必须在 `Root.tsx` 中直接写成静态 `<Composition id="..." />`；不得放进数组 `.map()` 或其他动态生成函数。动态注册的 Composition 只能通过代码修改。
 - 修改 `stable` 积木 Props、导出或路径时，检查所有调用方并保留兼容层或说明迁移方式。
 - 横屏与竖屏优先共用同一个组件和数据，只通过 `LAYOUT.landscape` / `LAYOUT.portrait` 调整布局；不要复制两份业务逻辑。
 - 音画对齐以项目 SRT 和实际音频静音边界为准，时间点统一写入项目 `config.ts`，禁止在组件 JSX 中硬编码帧号。
